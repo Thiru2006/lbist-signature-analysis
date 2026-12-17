@@ -1,0 +1,22 @@
+name: LBIST verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install simulation, synthesis and plotting tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog yosys python3-matplotlib
+      - name: Run campaign and synthesis
+        run: PATH=/usr/bin:$PATH make verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lbist-results
+          path: |
+            results/
+            build/alias.vcd
+            build/synth.json
